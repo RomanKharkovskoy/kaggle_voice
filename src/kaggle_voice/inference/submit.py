@@ -70,8 +70,10 @@ def build_submission(
             "Re-run kv-predict over the test manifest."
         )
 
-    df = pd.DataFrame({filename_col: driver_filenames,
-                       label_col: [str(p).strip() for p in preds_for_rows]})
+    df = pd.DataFrame({
+        filename_col: driver_filenames,
+        label_col: pd.Series([str(p).strip() for p in preds_for_rows], dtype="string")
+    })
 
     if not df[label_col].str.fullmatch(r"\d+").all():
         bad = df.loc[~df[label_col].str.fullmatch(r"\d+"), [filename_col, label_col]]
