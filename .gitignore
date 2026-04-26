@@ -14,11 +14,6 @@ __pycache__/
 *.key
 kaggle.json
 
-data/raw/
-data/interim/
-data/external/
-data/processed/
-
 experiments/
 
 submissions/*.csv
