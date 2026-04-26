@@ -1,0 +1,75 @@
+run:
+  id: auto
+  tag: "v1_2_pseudo_s1338"
+  seed: 1338
+  output_root: ./experiments
+
+model_name: small_ctc_v1
+data_name: default
+
+data:
+  num_workers: 16
+  manifest:
+    train: data/interim/train_plus_pseudo.jsonl
+    val:   data/interim/val.jsonl
+    test:  data/interim/test.jsonl
+
+training:
+  epochs: 50
+  batch_size: 32
+  gradient_accumulation_steps: 1
+  lr: 3.0e-4
+  warmup_ratio: 0.05
+  weight_decay: 0.01
+  max_grad_norm: 5.0
+  mixed_precision: fp16
+  eval_every_epochs: 1
+  save_every_epochs: 1
+  log_every_steps: 50
+  early_stopping_patience: 10
+
+  sampler:
+    kind: speaker_balanced
+    mode: inverse
+    epoch_samples: null
+
+  ema:
+    enabled: true
+    decay: 0.999
+
+  augment:
+    enabled: true
+    speaker_aug_multiplier: auto
+
+    noise_enabled: true
+    noise_prob: 0.9
+    noise_snr_db: [10.0, 35.0]
+    noise_kind: mix
+
+    packet_loss_enabled: true
+    packet_loss_prob: 0.5
+    packet_loss_frame_prob: [0.03, 0.12]
+    packet_loss_drop_ms: [20.0, 100.0]
+
+    peak_atten_enabled: true
+    peak_atten_prob: 0.6
+    peak_atten_db: [-10.0, 0.0]
+
+    speed_enabled: true
+    speed_prob: 0.5
+    speed_factors: [0.9, 1.0, 1.1]
+
+    mp3_enabled: true
+    mp3_prob: 0.5
+    mp3_bitrate_kbps: [32, 128]
+    mp3_cache_dir: data/interim/mp3_cache
+    mp3_cache_bitrates: [32, 64, 128]
+
+    bandpass_enabled: false
+
+  spec_augment:
+    enabled: true
+    freq_mask_param: 20
+    time_mask_param: 50
+    num_freq_masks: 2
+    num_time_masks: 2

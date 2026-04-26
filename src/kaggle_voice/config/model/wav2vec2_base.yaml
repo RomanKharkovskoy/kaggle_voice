@@ -1,0 +1,9 @@
+
+
+name: wav2vec2_base
+family: wav2vec2
+hf_id: facebook/wav2vec2-base
+
+decoder: ctc
+peft:
+  enabled: false

@@ -1,0 +1,19 @@
+
+name: small_ctc_tiny
+family: small_ctc
+hf_id: none
+
+sample_rate: 16000
+param_cap: 500000
+
+mel:
+  n_fft: 400
+  hop_length: 160
+
+arch:
+  n_mels: 40
+  d_model: 64
+  nhead: 4
+  num_layers: 2
+  dim_feedforward: 128
+  dropout: 0.0

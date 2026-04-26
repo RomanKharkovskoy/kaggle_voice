@@ -1,0 +1,13 @@
+name: default
+manifest:
+  train: data/interim/train.jsonl
+  val:   data/interim/val.jsonl
+  test:  data/interim/test.jsonl
+sample_rate: 16000
+max_duration_sec: 8
+min_duration_sec: 0.5
+num_workers: 4
+pin_memory: true
+limit_train: 0
+limit_val: 0
+vocab_path: null
