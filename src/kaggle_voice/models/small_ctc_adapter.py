@@ -207,6 +207,7 @@ class SmallCTCAdapter:
             dim_feedforward=arch.get("dim_feedforward", 768),
             vocab_size=len(self.ch2id),
             dropout=arch.get("dropout", 0.1),
+            max_pe_len=arch.get("max_pe_len", 8192),
             inter_ctc_layers=ictc_layers,
             self_conditioned=self._inter_ctc_cfg["self_conditioned"],
             dat_num_speakers=dat_n,
@@ -375,6 +376,13 @@ class SmallCTCAdapter:
         assert self.model is not None
         if wav.dim() == 1:
             wav = wav.unsqueeze(0)
+
+        max_mel_frames = self.model.pe.shape[0]
+        hop = self.cfg.get("mel", {}).get("hop_length", 160)
+        max_wav_samples = max_mel_frames * hop
+        if wav.shape[-1] > max_wav_samples:
+            wav = wav[..., :max_wav_samples]
+
         wav = wav.to(self._device)
         wav_lengths = torch.tensor([wav.shape[-1]], device=self._device, dtype=torch.long)
 
@@ -428,9 +436,13 @@ class SmallCTCAdapter:
 
     def load_state_dict(self, sd: dict[str, Any]) -> None:
         assert self.model is not None
-        self.model.load_state_dict(sd)
+        if "pe" in sd:
+            saved_pe = sd["pe"]
+            current_pe = self.model.pe
+            if saved_pe.shape[0] != current_pe.shape[0]:
+                del sd["pe"]
+        self.model.load_state_dict(sd, strict=False)
 
-# ---- collator (module-level so torch.utils.data.DataLoader can pickle) ----
 
 def collate_ctc(batch: list[dict[str, Any]], adapter: SmallCTCAdapter) -> dict[str, Any]:
     items = [b for b in batch if b.get("label") is not None]
